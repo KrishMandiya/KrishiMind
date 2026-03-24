@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KrishiMind - AI Copilot for Indian Farmers</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    :root {
+      --primary: #2E7D32; --primary-dark: #1B5E20; --secondary: #F9A825;
+      --bg: #F8FAF8; --surface: #ffffff; --text: #1a202c; --text-muted: #4a5568;
+      --border: #e2e8f0; --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+    h1, h2, h3, h4 { font-family: 'Poppins', sans-serif; color: var(--text); }
+    .btn { padding: 12px 24px; border-radius: var(--radius); border: none; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; font-family: 'Inter', sans-serif; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-secondary { background: var(--secondary); color: white; }
+    .btn-outline { background: white; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .input, select, textarea { width: 100%; padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--border); font-family: 'Inter', sans-serif; margin-bottom: 4px; transition: 0.2s; outline: none; }
+    .input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(46,125,50,0.1); }
+    .label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; color: var(--text-muted); }
+    .error { color: #E53E3E; font-size: 12px; margin-top: 4px; }
+    .card { background: var(--surface); border-radius: var(--radius); padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border: 1px solid var(--border); }
+    .grid { display: grid; gap: 24px; }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 768px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+    .flex { display: flex; } .flex-col { flex-direction: column; }
+    .items-center { align-items: center; } .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 8px; } .gap-4 { gap: 16px; } .gap-6 { gap: 24px; }
+    .text-center { text-align: center; }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 260px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+    .sidebar-header { padding: 24px; border-bottom: 1px solid var(--border); }
+    .nav-items { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .nav-item { padding: 12px 16px; border-radius: 8px; color: var(--text-muted); font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+    .nav-item:hover, .nav-item.active { background: rgba(46,125,50,0.1); color: var(--primary); }
+    .main { flex: 1; padding: 32px; overflow-y: auto; height: 100vh; }
+    .main-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+    .stat-card { padding: 20px; border-left: 4px solid var(--primary); }
+    .stat-value { font-size: 28px; font-weight: 700; color: var(--primary); margin-top: 8px; }
+    .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; }
+    .badge-green { background: #dcfce7; color: #166534; } .badge-yellow { background: #fef9c3; color: #854d0e; } .badge-red { background: #fee2e2; color: #991b1b; }
+    table { width: 100%; border-collapse: collapse; } th, td { padding: 16px; border-bottom: 1px solid var(--border); text-align: left; }
+    .spinner { width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: white; animation: spin 1s ease-in-out infinite; }
+    .spinner-green { border-color: rgba(46,125,50,0.2); border-top-color: var(--primary); width: 40px; height: 40px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .auth-bg { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(46,125,50,0.1) 0%, rgba(249,168,37,0.1) 100%); padding: 20px; }
+    .auth-card { width: 100%; max-width: 440px; }
+    .crop-card { border: 2px solid transparent; cursor: pointer; transition: 0.2s; text-align: center; border-radius: var(--radius); padding: 16px; }
+    .crop-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .crop-card.selected { border-color: var(--primary); background: rgba(46,125,50,0.05); }
+    .crop-emoji { font-size: 48px; margin-bottom: 12px; }
+    .timeline { position: relative; padding-left: 24px; margin-top: 24px; border-left: 2px solid var(--border); }
+    .timeline-item { position: relative; margin-bottom: 24px; }
+    .timeline-dot { position: absolute; left: -31px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--primary); border: 3px solid white; box-shadow: 0 0 0 1px var(--primary); }
+    @media print { .sidebar, .main-header button, .no-print { display: none !important; } .main { padding: 0; overflow: visible; height: auto; } .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo } = React;
+    const API_BASE = "http://localhost:8000/api";
+    const T = {
+      en: { login: "Sign In", register: "Register", email: "Email", password: "Password", dashboard: "Dashboard", myFarm: "My Farm", cropPlan: "Crop Plan", diseaseScan: "Disease Scan", marketPrices: "Market", schemes: "Schemes", settings: "Settings" },
+      hi: { login: "साइन इन करें", register: "रजिस्टर करें", email: "ईमेल", password: "पासवर्ड", dashboard: "डैशबोर्ड", myFarm: "मेरा खेत", cropPlan: "फसल योजना", diseaseScan: "रोग स्कैन", marketPrices: "बाजार भाव", schemes: "योजनाएं", settings: "सेटिंग्स" }
+    };
+
+    // --- API & State Helpers ---
+    const useApi = () => {
+      const call = async (endpoint, data, method = 'POST') => {
+        const url = method === 'GET' ? `${API_BASE}${endpoint}` : `${API_BASE}${endpoint}`;
+        const options = { method, headers: { 'Content-Type': 'application/json' } };
+        if (data && method === 'POST') options.body = JSON.stringify({ ...data, timestamp: Date.now() });
+        const res = await fetch(url, options);
+        if (!res.ok) throw new Error("API request failed");
+        return await res.json();
+      };
+      return { call };
+    };
+
+    const CROPS = [ { id: 'wheat', name: 'Wheat', emoji: '🌾' }, { id: 'rice', name: 'Rice', emoji: '🍚' }, { id: 'corn', name: 'Maize', emoji: '🌽' }, { id: 'cotton', name: 'Cotton', emoji: '☁️' }, { id: 'sugarcane', name: 'Sugarcane', emoji: '🎋' }, { id: 'soybean', name: 'Soybean', emoji: '🌱' }, { id: 'mustard', name: 'Mustard', emoji: '🌼' }, { id: 'potato', name: 'Potato', emoji: '🥔' }, { id: 'tomato', name: 'Tomato', emoji: '🍅' }, { id: 'onion', name: 'Onion', emoji: '🧅'} ];
+    const STATES = ["Andhra Pradesh", "Bihar", "Gujarat", "Haryana", "Karnataka", "Madhya Pradesh", "Maharashtra", "Punjab", "Tamil Nadu", "Uttar Pradesh", "West Bengal"];
+    const SOILS = ["Alluvial", "Black", "Red", "Laterite", "Arid", "Forest"];
+
+    const Icon = ({ name, size = 20 }) => {
+      useEffect(() => { feather.replace(); }, [name]);
+      return <i data-feather={name} width={size} height={size}></i>;
+    };
+
+    // --- Screens ---
+    const LoginScreen = ({ onLogin, onNavRegister }) => {
+      const [email, setEmail] = useState("");
+      const [password, setPassword] = useState("");
+      const [error, setError] = useState("");
+      
+      const handleLogin = () => {
+        if (!email || !password) return setError("Required");
+        const users = JSON.parse(localStorage.getItem('users') || '[]');
+        const u = users.find(x => x.email === email && x.password === password);
+        if (u) {
+          localStorage.setItem('currentUser', JSON.stringify(u));
+          onLogin(u);
+        } else setError("Invalid credentials");
+      };
+      
+      const handleDemo = () => {
+        const demoUser = { email: "demo@krishi.com", password: "123", name: "Ramesh Kumar", state: "Punjab", farmName: "Green Acres", area: "5.2", soil: "Alluvial" };
+        const plans = [{
+          plan_title: "Wheat Winter Plan", crop_name: "Wheat", acreage: 5.2, sow_date: "2026-11-01", harvest_date: "2027-04-15",
+          phases: [{ phase_number:1, phase_name:"Sowing", tasks:[{day:1, title:"Sow Seeds", category:"pest"}]}]
+        }];
+        localStorage.setItem('users', JSON.stringify([demoUser]));
+        localStorage.setItem('currentUser', JSON.stringify(demoUser));
+        localStorage.setItem(`plans_${demoUser.email}`, JSON.stringify(plans));
+        onLogin(demoUser);
+      };
+
+      return (
+        <div className="auth-bg">
+          <div className="card auth-card text-center">
+            <h1 style={{ color: "var(--primary)", fontSize: "28px" }}>KrishiMind</h1>
+            <p className="label mb-4">AI Copilot for Indian Farmers</p>
+            <div className="flex-col gap-4 text-left mt-6">
+              <div>
+                <label className="label">Email</label>
+                <input className="input" value={email} onChange={e=>setEmail(e.target.value)}/>
+              </div>
+              <div>
+                <label className="label">Password</label>
+                <input className="input" type="password" value={password} onChange={e=>setPassword(e.target.value)}/>
+              </div>
+              {error && <p className="error">{error}</p>}
+              <button className="btn btn-primary" onClick={handleLogin}>Sign In</button>
+              <button className="btn btn-secondary" onClick={handleDemo}>Try Demo</button>
+              <p className="text-center mt-4 label">
+                New farmer? <a href="#" style={{color:'var(--primary)'}} onClick={(e)=>{e.preventDefault(); onNavRegister()}}>Register here</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const RegisterScreen = ({ onRegister, onLogin }) => {
+      const [form, setForm] = useState({ name:'', email:'', password:'', state:'' });
+      const [err, setErr] = useState('');
+      const submit = () => {
+        if (!form.name || !form.email || !form.password || !form.state) return setErr('All fields needed');
+        const users = JSON.parse(localStorage.getItem('users') || '[]');
+        users.push(form);
+        localStorage.setItem('users', JSON.stringify(users));
+        localStorage.setItem('currentUser', JSON.stringify(form));
+        onRegister(form);
+      };
+      return (
+        <div className="auth-bg">
+          <div className="card auth-card">
+            <h2 className="text-center mb-4">Register</h2>
+            <div className="flex-col gap-4">
+              <input className="input" placeholder="Full Name" onChange={e=>setForm({...form, name:e.target.value})}/>
+              <input className="input" placeholder="Email" onChange={e=>setForm({...form, email:e.target.value})}/>
+              <input className="input" placeholder="Password" type="password" onChange={e=>setForm({...form, password:e.target.value})}/>
+              <select className="input" onChange={e=>setForm({...form, state:e.target.value})}>
+                <option value="">Select State</option>
+                {STATES.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+              {err && <p className="error">{err}</p>}
+              <button className="btn btn-primary" onClick={submit}>Create Account</button>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const OnboardingScreen = ({ user, onComplete }) => {
+      const [step, setStep] = useState(1);
+      const [farm, setFarm] = useState({ farmName:'', area:'', pincode:'', soil:'' });
+      const finish = () => {
+        const u = { ...user, ...farm };
+        localStorage.setItem('currentUser', JSON.stringify(u));
+        const users = JSON.parse(localStorage.getItem('users') || '[]');
+        const idx = users.findIndex(x => x.email === user.email);
+        if(idx>=0) { users[idx] = u; localStorage.setItem('users', JSON.stringify(users)); }
+        onComplete(u);
+      };
+      
+      return (
+        <div className="auth-bg"><div className="card auth-card">
+          <h2>Setup Farm (Step {step}/2)</h2>
+          {step === 1 && <div className="flex-col gap-4 mt-4">
+             <input className="input" placeholder="Farm Name" onChange={e=>setFarm({...farm, farmName:e.target.value})}/>
+             <input className="input" placeholder="Total Acres" type="number" onChange={e=>setFarm({...farm, area:e.target.value})}/>
+             <input className="input" placeholder="Pincode" onChange={e=>setFarm({...farm, pincode:e.target.value})}/>
+             <select className="input" onChange={e=>setFarm({...farm, soil:e.target.value})}>
+               <option value="">Soil Type</option>
+               {SOILS.map(s => <option key={s} value={s}>{s}</option>)}
+             </select>
+             <button className="btn btn-primary" onClick={()=>setStep(2)}>Next</button>
+          </div>}
+          {step === 2 && <div className="flex-col gap-4 mt-4">
+            <p className="label">Do you want SMS alerts?</p>
+            <button className="btn btn-primary" onClick={finish}>Yes, Complete Setup</button>
+            <button className="btn btn-outline" onClick={finish}>Skip</button>
+          </div>}
+        </div></div>
+      );
+    };
+
+    // --- Dashboard & My Farm ---
+    const Dashboard = ({ user, plans, setPage }) => {
+      const activePlan = plans[0];
+      return (
+        <div className="flex-col gap-6">
+          <div className="card" style={{background: 'linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)', color:'white'}}>
+            <h2>Welcome {user.name}!</h2>
+            <p style={{opacity:0.8}}>Here's your farm summary for today.</p>
+          </div>
+          <div className="grid grid-4">
+            <div className="card stat-card"><div className="stat-title">Farm Area</div><div className="stat-value">{user.area || '0'} ac</div></div>
+            <div className="card stat-card"><div className="stat-title">Current Crop</div><div className="stat-value">{activePlan?.crop_name || '—'}</div></div>
+            <div className="card stat-card"><div className="stat-title">Expected Yield</div><div className="stat-value">{activePlan?.expected_yield_qtl || '—'} qtl</div></div>
+            <div className="card stat-card"><div className="stat-title">Days to Harvest</div><div className="stat-value">{activePlan ? '45' : '—'}</div></div>
+          </div>
+          <div className="grid grid-2">
+            <div className="card">
+              <h3>Quick Actions</h3>
+              <div className="grid grid-2 mt-4" style={{gap:16}}>
+                <button className="btn btn-outline" onClick={()=>setPage('scan')}><Icon name="camera"/> Disease Scan</button>
+                <button className="btn btn-outline" onClick={()=>setPage('plan')}><Icon name="calendar"/> View Plan</button>
+                <button className="btn btn-outline" onClick={()=>setPage('market')}><Icon name="trending-up"/> Check Prices</button>
+                <button className="btn btn-outline" onClick={()=>setPage('schemes')}><Icon name="award"/> Govt Schemes</button>
+              </div>
+            </div>
+            <div className="card">
+              <h3>Weather Estimate</h3>
+               <div className="mt-4 flex items-center gap-4">
+                 <Icon name="sun" size={48}/>
+                 <div><div className="stat-value">32°C</div><div className="stat-title">Sunny with scattered clouds</div></div>
+               </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const MyFarm = ({ user, setPage, setPrefillCrop }) => {
+      const { call } = useApi();
+      const handleCreatePlan = (cropName) => {
+        setPrefillCrop(cropName);
+        setPage('plan');
+      };
+      const [loading, setLoading] = useState(false);
+      const [recs, setRecs] = useState(null);
+      const [form, setForm] = useState({ state:'', soil_color:'', texture:'', moisture:'Medium', last_crop:'', pincode:'110001', language:'English' });
+      
+      const getRecommendations = async () => {
+        if(!form.state || !form.soil_color || !form.texture || !form.last_crop) return alert("Fill all fields");
+        setLoading(true);
+        try {
+          const res = await call('/recommend/crop', form);
+          setRecs(res);
+        } catch(e) { alert("Error fetching recommendations"); }
+        setLoading(false);
+      };
+
+      return (
+        <div className="grid grid-2">
+          <div className="card">
+            <div className="flex justify-between items-center"><h3>Farm Details</h3><button className="btn btn-outline" style={{padding:'6px 12px'}}><Icon name="edit-2" size={16}/> Edit</button></div>
+            <table className="mt-4">
+              <tbody>
+                <tr><td>Name</td><td><b>{user.farmName}</b></td></tr>
+                <tr><td>Size</td><td><b>{user.area} Acres</b></td></tr>
+                <tr><td>State</td><td><b>{user.state}</b></td></tr>
+                <tr><td>Soil</td><td><b>{user.soil}</b></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="card">
+            <h3>AI Crop Recommendation</h3>
+            <p className="label mb-4">Get seasonal crop advice based on your soil.</p>
+            <div className="flex-col gap-4">
+              <div className="grid grid-2">
+                <select className="input" onChange={e=>setForm({...form, state:e.target.value})} value={form.state}><option value="">State</option>{STATES.map(s=><option key={s} value={s}>{s}</option>)}</select>
+                <select className="input" onChange={e=>setForm({...form, soil_color:e.target.value})} value={form.soil_color}><option value="">Soil Color</option><option value="Black">Black</option><option value="Red">Red</option><option value="Brown">Brown</option></select>
+              </div>
+              <div className="grid grid-2">
+                <select className="input" onChange={e=>setForm({...form, texture:e.target.value})} value={form.texture}><option value="">Texture</option><option value="Clay">Clay</option><option value="Loamy">Loamy</option><option value="Sandy">Sandy</option></select>
+                <input className="input" placeholder="Last Crop Grown" onChange={e=>setForm({...form, last_crop:e.target.value})} value={form.last_crop}/>
+              </div>
+              <button className="btn btn-primary" onClick={getRecommendations} disabled={loading}>{loading ? <span className="spinner"></span> : 'Get AI Recommendations'}</button>
+            </div>
+            {recs && <div className="mt-6 p-4" style={{background:'var(--bg)', borderRadius:8}}>
+              <h4>Top Recommendations</h4>
+              {recs.recommendations?.map((r,i) => (
+                <div key={i} className="flex justify-between items-center mt-3 p-3 bg-white" style={{border:'1px solid var(--border)', borderRadius:8}}>
+                  <div className="flex items-center gap-4">
+                     <span className="crop-emoji" style={{fontSize:32, margin:0}}>{r.crop_emoji || '🌱'}</span> 
+                     <div>
+                       <b>{r.crop_name}</b> <span style={{fontSize:12, color:'var(--text-muted)'}}>{r.crop_name_hindi}</span>
+                       <p className="label mt-1" style={{marginBottom:0, fontSize:12}}>{r.reasoning}</p>
+                     </div>
+                  </div>
+                  <div className="flex-col items-center gap-2">
+                    <div className="badge badge-green">Score: {r.suitability_score}/10</div>
+                    <button className="btn btn-outline" style={{padding:'4px 8px', fontSize:12}} onClick={() => handleCreatePlan(r.crop_name)}>Create Plan</button>
+                  </div>
+                </div>
+              ))}
+            </div>}
+          </div>
+        </div>
+      );
+    };
+
+    // --- Features ---
+    const CropPlan = ({ user, plans, prefillCrop, setPrefillCrop }) => {
+      const { call } = useApi();
+      const [localPlans, setLocalPlans] = useState(plans);
+      const active = localPlans[0];
+      const [isCreating, setIsCreating] = useState(!!prefillCrop);
+      const [newCrop, setNewCrop] = useState(prefillCrop || "");
+      const [loading, setLoading] = useState(false);
+
+      useEffect(() => {
+        if (prefillCrop) {
+          setIsCreating(true);
+          setNewCrop(prefillCrop);
+        }
+      }, [prefillCrop]);
+
+      const generatePlan = async () => {
+        if (!newCrop) return alert("Enter a crop name");
+        setLoading(true);
+        try {
+          const res = await call('/plan/generate', {
+            crop_name: newCrop,
+            seed_variety: "Standard",
+            acreage: parseFloat(user.area) || 1,
+            state: user.state || "Unknown",
+            sow_date: new Date().toISOString().split('T')[0],
+            growth_cycle_days: 120
+          });
+          const updatedPlans = [res, ...localPlans];
+          localStorage.setItem(`plans_${user.email}`, JSON.stringify(updatedPlans));
+          setLocalPlans(updatedPlans);
+          setPrefillCrop(null);
+          setIsCreating(false);
+        } catch (e) {
+          alert("Failed to generate plan");
+        }
+        setLoading(false);
+      };
+
+      if (isCreating) {
+        return (
+          <div className="card text-center py-10">
+            <h3>Create New Crop Plan</h3>
+            <div className="flex-col gap-4 mt-4" style={{maxWidth: 400, margin: '0 auto'}}>
+              <div>
+                <label className="label text-left">Selected Crop</label>
+                <input className="input" value={newCrop} onChange={e=>setNewCrop(e.target.value)} />
+              </div>
+              <button className="btn btn-primary w-full" onClick={generatePlan} disabled={loading}>
+                {loading ? <span className="spinner"></span> : "Generate Plan with AI"}
+              </button>
+              <button className="btn btn-outline" onClick={() => { setIsCreating(false); setPrefillCrop(null); }}>Cancel</button>
+            </div>
+          </div>
+        );
+      }
+
+      if(!active) return <div className="card text-center py-10"><h3>No Active Plans</h3><button className="btn btn-primary mt-4" onClick={() => setIsCreating(true)}>Create New Plan</button></div>;
+      
+      return (
+        <div className="card" id="print-area">
+          <div className="flex justify-between items-center mb-6">
+            <div>
+               <h2>{active.plan_title}</h2>
+               <p className="label">{active.acreage} Acres • {active.sow_date}</p>
+            </div>
+            <button className="btn btn-primary no-print" onClick={()=>window.print()}><Icon name="printer"/> Download Plan</button>
+          </div>
+          
+          <div className="timeline">
+            {active.phases?.map((p, pIdx) => (
+              <div key={pIdx} className="timeline-item">
+                <div className="timeline-dot"></div>
+                <h4>{p.phase_name} (Days {p.day_start}-{p.day_end})</h4>
+                <div className="grid grid-2 mt-4">
+                   {p.tasks?.map((t,i) => (
+                     <div key={i} className="p-3 bg-white" style={{border:'1px solid var(--border)', borderRadius:8}}>
+                       <div className="flex justify-between"><b>Day {t.day}: {t.title}</b> <span className={`badge ${t.priority==='high'?'badge-red':'badge-green'}`}>{t.priority || 'medium'}</span></div>
+                       <p className="label mt-2">{t.description}</p>
+                     </div>
+                   ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    const DiseaseScan = ({ user }) => {
+      const { call } = useApi();
+      const [symptoms, setSymptoms] = useState("");
+      const [loading, setLoading] = useState(false);
+      const [result, setResult] = useState(null);
+      const [listening, setListening] = useState(false);
+      const [photoUrl, setPhotoUrl] = useState(null);
+      const [cameraActive, setCameraActive] = useState(false);
+      const videoRef = useRef(null);
+      const canvasRef = useRef(null);
+
+      useEffect(() => {
+        return () => {
+          if (videoRef.current && videoRef.current.srcObject) {
+            videoRef.current.srcObject.getTracks().forEach(t => t.stop());
+          }
+        };
+      }, []);
+
+      const handleFileUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          setPhotoUrl(URL.createObjectURL(file));
+          setCameraActive(false);
+        }
+      };
+
+      const startCamera = async () => {
+        setPhotoUrl(null);
+        setCameraActive(true);
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (err) {
+          alert("Camera access denied or unavailable.");
+          setCameraActive(false);
+        }
+      };
+
+      const capturePhoto = () => {
+        if (videoRef.current && canvasRef.current) {
+          const context = canvasRef.current.getContext('2d');
+          canvasRef.current.width = videoRef.current.videoWidth;
+          canvasRef.current.height = videoRef.current.videoHeight;
+          context.drawImage(videoRef.current, 0, 0);
+          setPhotoUrl(canvasRef.current.toDataURL('image/png'));
+          stopCamera();
+        }
+      };
+
+      const stopCamera = () => {
+        if (videoRef.current && videoRef.current.srcObject) {
+          videoRef.current.srcObject.getTracks().forEach(t => t.stop());
+          videoRef.current.srcObject = null;
+        }
+        setCameraActive(false);
+      };
+
+      const startListening = () => {
+        if (!('webkitSpeechRecognition' in window)) return alert("Speech recognition not supported in this browser");
+        const sr = new webkitSpeechRecognition();
+        sr.lang = "hi-IN";
+        sr.continuous = false;
+        sr.interimResults = false;
+        sr.onstart = () => setListening(true);
+        sr.onresult = (e) => {
+          const transcript = e.results[0][0].transcript;
+          setSymptoms(prev => prev + " " + transcript);
+        };
+        sr.onerror = () => setListening(false);
+        sr.onend = () => setListening(false);
+        sr.start();
+      };
+
+      const scan = async () => {
+        if(symptoms.length < 5) return alert("Please describe symptoms in detail");
+        setLoading(true);
+        try {
+          const res = await call('/disease/diagnose', { crop_id: 'wheat', part_scanned: 'leaf', symptoms, language: 'English' });
+          setResult(res);
+        } catch(e) { alert("Scan failed"); }
+        setLoading(false);
+      };
+
+      return (
+        <div className="grid grid-2">
+          <div className="card">
+            <h3>Leaf/Stem/Root Scanner</h3>
+            <p className="label mb-4">Upload a photo and describe the problem.</p>
+            
+            {!photoUrl && !cameraActive && (
+              <div className="p-6 text-center mb-4" style={{border:'2px dashed var(--border)', borderRadius:12, background:'var(--bg)'}}>
+                 <Icon name="image" size={48} />
+                 <p className="mt-2 font-semibold">No photo selected</p>
+                 <div className="flex justify-center gap-4 mt-4">
+                   <label className="btn btn-outline" style={{cursor: 'pointer'}}>
+                     📁 Upload Photo
+                     <input type="file" accept="image/*" hidden onChange={handleFileUpload} />
+                   </label>
+                   <button className="btn btn-outline" onClick={startCamera}>📷 Open Camera</button>
+                 </div>
+              </div>
+            )}
+
+            {cameraActive && (
+              <div className="mb-4 text-center">
+                <video ref={videoRef} autoPlay playsInline style={{width: '100%', borderRadius: 8, background: '#000'}}></video>
+                <div className="flex justify-center gap-4 mt-4">
+                  <button className="btn btn-primary" onClick={capturePhoto}>Capture Photo</button>
+                  <button className="btn btn-outline" onClick={stopCamera}>Cancel</button>
+                </div>
+              </div>
+            )}
+            
+            <canvas ref={canvasRef} style={{display: 'none'}}></canvas>
+
+            {photoUrl && (
+              <div className="mb-4 text-center">
+                <img src={photoUrl} alt="Preview" style={{width: '100%', maxHeight: 300, objectFit: 'cover', borderRadius: 8}} />
+                <p className="label mt-2" style={{color: 'var(--primary)', fontWeight: 600}}>Photo captured ✓</p>
+                <div className="flex justify-center gap-4 mt-2">
+                  <label className="btn btn-outline" style={{padding: '6px 12px', fontSize: 12, cursor: 'pointer'}}>
+                    📁 Change
+                    <input type="file" accept="image/*" hidden onChange={handleFileUpload} />
+                  </label>
+                  <button className="btn btn-outline" style={{padding: '6px 12px', fontSize: 12}} onClick={startCamera}>📷 Retake</button>
+                </div>
+              </div>
+            )}
+
+            <label className="label">Describe the symptoms (or use voice)</label>
+            <div className="flex gap-2">
+              <textarea className="input" rows="4" value={symptoms} onChange={e=>setSymptoms(e.target.value)} placeholder="E.g., Yellow spots on leaves, powdery mildew..."/>
+              <button className={`btn ${listening ? 'btn-primary' : 'btn-outline'}`} style={{padding:'0 16px', height:'auto'}} onClick={startListening} title="Speak in Hindi/English">
+                <Icon name="mic"/>
+              </button>
+            </div>
+            <button className="btn btn-primary w-full mt-4" style={{width:'100%'}} onClick={scan} disabled={loading}>{loading ? <span className="spinner"></span> : 'Analyze Disease'}</button>
+          </div>
+          {result && <div className="card">
+            <h3 style={{color:'var(--error)'}}>Diagnosis Result</h3>
+            <div className="flex justify-between items-center mt-4">
+              <div>
+                <h2 style={{margin:0}}>{result.diagnosis?.disease_name}</h2>
+                <div className="label">{result.diagnosis?.disease_name_hindi}</div>
+              </div>
+              <div className="badge badge-red">{result.diagnosis?.severity} Severity</div>
+            </div>
+            <p className="mt-4">{result.diagnosis?.description}</p>
+            <h4 className="mt-6 mb-2">Immediate Action</h4>
+            <p className="label">{result.diagnosis?.immediate_action}</p>
+            
+            <h4 className="mt-6 mb-2">Recommended Treatment</h4>
+            {result.treatment_plan?.pesticides?.map((p,i) => (
+              <div key={i} className="mt-2 p-3 bg-white" style={{border:'1px solid var(--border)', borderRadius:4}}>
+                <b>{p.name}</b> (₹{p.price_per_litre}/L) - {p.active_ingredient}
+              </div>
+            ))}
+          </div>}
+        </div>
+      );
+    };
+
+    const MarketPrices = () => {
+      const { call } = useApi();
+      const [prices, setPrices] = useState(null);
+      const [crop, setCrop] = useState('Wheat');
+      const cropsList = ["Wheat", "Rice", "Soybean", "Cotton", "Maize", "Onion", "Tomato", "Potato", "Mustard", "Gram", "Sugarcane", "Turmeric"];
+
+      useEffect(() => {
+        setPrices(null);
+        call(`/market/prices?crop=${crop.toLowerCase()}`, null, 'GET')
+          .then(setPrices)
+          .catch(() => alert("Failed to fetch fresh prices"));
+      }, [crop]);
+
+      return (
+        <div className="card">
+          <div className="flex justify-between mb-6">
+            <h3>Live Mandi Prices</h3>
+            <select className="input" style={{width:200}} value={crop} onChange={e => setCrop(e.target.value)}>
+              {cropsList.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+          {prices ? <table>
+            <thead><tr><th>Mandi & State</th><th>Modal Price (₹/qtl)</th><th>Trend</th></tr></thead>
+            <tbody>
+              {prices.prices?.map((p,i) => {
+                const isBest = p.mandi === prices.best_mandi || p.modal_price === prices.best_price;
+                return (
+                  <tr key={i} style={isBest ? {background: 'rgba(46,125,50,0.1)'} : {}}>
+                    <td>
+                      <b>{p.mandi}</b>, {p.state}
+                      {isBest && <span className="badge badge-green" style={{marginLeft: 8}}>Best Price</span>}
+                    </td>
+                    <td style={{fontWeight: isBest ? 'bold' : 'normal'}}>₹{p.modal_price}</td>
+                    <td style={{color: p.trend==='↑' ? 'green' : (p.trend==='↓' ? 'red' : 'gray'), fontSize: 18, fontWeight: 'bold'}}>{p.trend}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table> : <div className="p-10 text-center"><span className="spinner spinner-green mx-auto"></span></div>}
+        </div>
+      );
+    };
+
+    const Schemes = () => {
+      const { call } = useApi();
+      const [schemes, setSchemes] = useState(null);
+      useEffect(()=>{ call('/schemes',null,'GET').then(setSchemes); },[]);
+      return (
+        <div className="card">
+          <h3 className="mb-6">Govt Schemes</h3>
+          <div className="grid grid-2">
+            {schemes?.schemes?.map((s,i) => (
+               <div key={i} className="p-4 bg-white" style={{border:'1px solid var(--border)', borderRadius:8}}>
+                 <div className="flex justify-between"><b>{s.name}</b> <span className="badge badge-blue">{s.category}</span></div>
+                 <p className="label mt-2">{s.eligibility}</p>
+                 <div className="font-semibold text-green mt-2" style={{color:'var(--primary)'}}>{s.benefit}</div>
+                 <a href={s.url} target="_blank" className="btn btn-outline" style={{padding:'6px 12px', fontSize:12, marginTop:12}}>Apply Now</a>
+               </div>
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    // --- Settings & App Wrapper ---
+    const Settings = ({ user, setLang, lang, onLogout }) => {
+      return (
+        <div className="card">
+          <h3 className="mb-6">Settings</h3>
+          <div className="flex-col gap-4" style={{maxWidth:400}}>
+            <div>
+              <label className="label">Language</label>
+              <select className="input" value={lang} onChange={e=>setLang(e.target.value)}>
+                 <option value="en">English</option>
+                 <option value="hi">हिंदी (Hindi)</option>
+              </select>
+            </div>
+            <div>
+              <label className="label">Notifications</label>
+              <div className="flex justify-between items-center p-3 mt-2" style={{border:'1px solid var(--border)', borderRadius:8}}>
+                 <span style={{fontWeight:500}}>SMS Alerts</span>
+                 <input type="checkbox" defaultChecked style={{width:20, height:20}} />
+              </div>
+            </div>
+            <button className="btn btn-outline" style={{marginTop:24}} onClick={onLogout}>Sign Out</button>
+          </div>
+        </div>
+      );
+    };
+
+    const App = () => {
+      const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('currentUser')));
+      const [lang, setLang] = useState('en');
+      const [page, setPage] = useState('dashboard');
+      const [isRegistered, setIsRegistered] = useState(false);
+      const [prefillCrop, setPrefillCrop] = useState(null);
+      
+      const t = T[lang];
+      
+      const handleLogin = (u) => { setUser(u); setPage('dashboard'); };
+      const handleLogout = () => { localStorage.removeItem('currentUser'); setUser(null); };
+      
+      if (!user) {
+        if (isRegistered) return <RegisterScreen onRegister={handleLogin} onLogin={()=>setIsRegistered(false)} />;
+        return <LoginScreen onLogin={handleLogin} onNavRegister={()=>setIsRegistered(true)} />;
+      }
+      
+      if (!user.farmName && page !== 'onboarding') return <OnboardingScreen user={user} onComplete={u=>setUser(u)} />;
+      
+      const plans = JSON.parse(localStorage.getItem(`plans_${user.email}`) || '[]');
+      
+      const renderPage = () => {
+        switch(page) {
+          case 'dashboard': return <Dashboard user={user} plans={plans} setPage={setPage} />;
+          case 'farm': return <MyFarm user={user} setPage={setPage} setPrefillCrop={setPrefillCrop} />;
+          case 'plan': return <CropPlan user={user} plans={plans} prefillCrop={prefillCrop} setPrefillCrop={setPrefillCrop} />;
+          case 'scan': return <DiseaseScan user={user} />;
+          case 'market': return <MarketPrices />;
+          case 'schemes': return <Schemes />;
+          case 'settings': return <Settings user={user} setLang={setLang} lang={lang} onLogout={handleLogout} />;
+          default: return <Dashboard user={user} plans={plans} setPage={setPage} />;
+        }
+      };
+
+      return (
+        <div className="layout">
+          <div className="sidebar no-print">
+            <div className="sidebar-header">
+              <h2 style={{color:'var(--primary)'}}>KrishiMind</h2>
+            </div>
+            <div className="nav-items">
+              <div className={`nav-item ${page==='dashboard'?'active':''}`} onClick={()=>setPage('dashboard')}><Icon name="home"/> {t.dashboard}</div>
+              <div className={`nav-item ${page==='farm'?'active':''}`} onClick={()=>setPage('farm')}><Icon name="map"/> {t.myFarm}</div>
+              <div className={`nav-item ${page==='plan'?'active':''}`} onClick={()=>setPage('plan')}><Icon name="calendar"/> {t.cropPlan}</div>
+              <div className={`nav-item ${page==='scan'?'active':''}`} onClick={()=>setPage('scan')}><Icon name="camera"/> {t.diseaseScan}</div>
+              <div className={`nav-item ${page==='market'?'active':''}`} onClick={()=>setPage('market')}><Icon name="trending-up"/> {t.marketPrices}</div>
+              <div className={`nav-item ${page==='schemes'?'active':''}`} onClick={()=>setPage('schemes')}><Icon name="award"/> {t.schemes}</div>
+              <div style={{flex:1}}></div>
+              <div className={`nav-item ${page==='settings'?'active':''}`} onClick={()=>setPage('settings')}><Icon name="settings"/> {t.settings}</div>
+            </div>
+          </div>
+          <div className="main">
+            <div className="main-header no-print">
+               <h2 style={{textTransform:'capitalize'}}>{t[page] || page}</h2>
+               <div className="flex items-center gap-4">
+                 <div style={{textAlign:'right'}}>
+                   <div style={{fontWeight:600}}>{user.name}</div>
+                   <div style={{fontSize:12, color:'var(--text-muted)'}}>{user.farmName}</div>
+                 </div>
+                 <div style={{width:40, height:40, borderRadius:'50%', background:'var(--primary-dark)', color:'white', display:'flex', alignItems:'center', justifyContent:'center', fontWeight:'bold'}}>
+                   {user.name?.charAt(0) || 'U'}
+                 </div>
+               </div>
+            </div>
+            {renderPage()}
+          </div>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
+
